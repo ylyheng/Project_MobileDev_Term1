@@ -74,4 +74,49 @@ void main() {
     service.addTask('A', tomorrow);
     expect(service.filterByStatus(true).isEmpty, true);
   });
+
+  // ---------- EDIT TASK (US-3) ----------
+  test('NORMAL: edit a task and see the updated info', () {
+    Task a = service.addTask('Old', tomorrow);
+    service.editTask(a.id, title: '  New  ', priority: 'high', courseId: 'c1');
+    expect(a.title, 'New');
+    expect(a.priority, 'high');
+    expect(a.course!.id, 'c1');
+  });
+
+  test('INVALID: edit with blank title keeps the old task', () {
+    Task a = service.addTask('Keep', tomorrow);
+    expect(() => service.editTask(a.id, title: ' ', priority: 'high'),
+        throwsException);
+    expect(a.title, 'Keep');
+    expect(a.priority, 'medium');
+  });
+
+  test('INVALID: edit with past due date is rejected', () {
+    Task a = service.addTask('A', tomorrow);
+    DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
+    expect(() => service.editTask(a.id, dueDate: yesterday), throwsException);
+  });
+
+  test('INVALID: edit a task that does not exist', () {
+    expect(() => service.editTask('nope', title: 'X'), throwsException);
+  });
+
+  // ---------- FILTER BY PRIORITY (US-1) ----------
+  test('NORMAL: filter tasks by priority', () {
+    service.addTask('A', tomorrow, priority: 'high');
+    service.addTask('B', tomorrow, priority: 'low');
+    expect(service.filterByPriority('high').length, 1);
+  });
+
+  test('SPECIAL: priority filter with no match gives empty list', () {
+    service.addTask('A', tomorrow, priority: 'low');
+    expect(service.filterByPriority('high').isEmpty, true);
+  });
+
+  test('INVALID: unknown priority is rejected', () {
+    expect(() => service.addTask('A', tomorrow, priority: 'urgent'),
+        throwsException);
+    expect(() => service.filterByPriority('urgent'), throwsException);
+  });
 }
