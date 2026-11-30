@@ -17,28 +17,49 @@ class TaskService {
     }
 
     // Rule 2: due date cannot be in the past (today is OK)
-    DateTime now = DateTime.now();
-    DateTime today = DateTime(now.year, now.month, now.day);
-    DateTime due = DateTime(dueDate.year, dueDate.month, dueDate.day);
-    if (due.isBefore(today)) {
+    if (_isPast(dueDate)) {
       throw Exception('Due date cannot be in the past');
     }
 
-    // Rule 3: if a course is given, it must exist (uses Student + Course + Task)
+    // Rule 3: priority must be valid
+    _checkPriority(priority);
+
+    // Rule 4: if a course is given, it must exist (uses Student + Course + Task)
     Course? course;
     if (courseId != null) {
-      for (Course c in student.courses) {
-        if (c.id == courseId) course = c;
-      }
-      if (course == null) {
-        throw Exception('Course not found');
-      }
+      course = _findCourse(courseId);
     }
 
     _counter++;
     Task task = Task('t$_counter', title.trim(), dueDate,
         priority: priority, course: course);
     student.tasks.add(task);
+    return task;
+  }
+
+  // Operation 1b: edit a task (only the fields you pass are changed)
+  // Validation runs first, so a bad edit never changes the task.
+  Task editTask(String taskId,
+      {String? title, DateTime? dueDate, String? priority, String? courseId}) {
+    Task task = _findTask(taskId);
+
+    if (title != null && title.trim().isEmpty) {
+      throw Exception('Title cannot be blank');
+    }
+    if (dueDate != null && _isPast(dueDate)) {
+      throw Exception('Due date cannot be in the past');
+    }
+    if (priority != null) _checkPriority(priority);
+
+    Course? course;
+    if (courseId != null) {
+      course = _findCourse(courseId);
+    }
+
+    if (title != null) task.title = title.trim();
+    if (dueDate != null) task.dueDate = dueDate;
+    if (priority != null) task.priority = priority;
+    if (course != null) task.course = course;
     return task;
   }
 
@@ -81,6 +102,40 @@ class TaskService {
     }
 
     return matchingTasks;
+  }
+
+  // Operation 6: filter by priority ("low", "medium" or "high")
+  List<Task> filterByPriority(String priority) {
+    _checkPriority(priority);
+    List<Task> matchingTasks = [];
+
+    for (Task task in student.tasks) {
+      if (task.priority == priority) {
+        matchingTasks.add(task);
+      }
+    }
+
+    return matchingTasks;
+  }
+
+  bool _isPast(DateTime date) {
+    DateTime now = DateTime.now();
+    DateTime today = DateTime(now.year, now.month, now.day);
+    DateTime due = DateTime(date.year, date.month, date.day);
+    return due.isBefore(today);
+  }
+
+  void _checkPriority(String priority) {
+    if (priority != 'low' && priority != 'medium' && priority != 'high') {
+      throw Exception('Priority must be low, medium or high');
+    }
+  }
+
+  Course _findCourse(String courseId) {
+    for (Course c in student.courses) {
+      if (c.id == courseId) return c;
+    }
+    throw Exception('Course not found');
   }
 
   Task _findTask(String taskId) {
