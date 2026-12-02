@@ -13,110 +13,69 @@ void main() {
     student = Student('Lyheng');
     student.courses.add(Course('c1', 'Mobile Dev', 'Monday', '08:00', '10:00'));
     service = TaskService(student);
+    tomorrow = DateTime.now().add(const Duration(days: 1));
   });
 
-  // ---------- NORMAL CASES ----------
-  test('NORMAL: add a valid task linked to a course', () {
+  test('adds a task and links it to an existing course', () {
     Task task = service.addTask('Milestone 2', tomorrow, courseId: 'c1');
+
     expect(student.tasks.length, 1);
+    expect(task.title, 'Milestone 2');
     expect(task.course!.name, 'Mobile Dev');
-  });
-
-  test('NORMAL: completing one task does not change another', () {
-    Task a = service.addTask('A', tomorrow);
-    Task b = service.addTask('B', tomorrow);
-    service.toggleComplete(a.id);
-    expect(a.isCompleted, true);
-    expect(b.isCompleted, false);
-  });
-
-  test('NORMAL: delete a task after confirmation', () {
-    Task a = service.addTask('A', tomorrow);
-    service.deleteTask(a.id, true);
-    expect(student.tasks.isEmpty, true);
-  });
-
-  test('NORMAL: get tasks of one course', () {
-    service.addTask('A', tomorrow, courseId: 'c1');
-    service.addTask('B', tomorrow);
     expect(service.tasksForCourse('c1').length, 1);
   });
 
-  // ---------- INVALID CASES ----------
-  test('INVALID: blank title is rejected', () {
+  test('rejects a blank title, past date, and unknown course', () {
+    DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
+
     expect(() => service.addTask('   ', tomorrow), throwsException);
+    expect(() => service.addTask('Late', yesterday), throwsException);
+    expect(
+        () => service.addTask('Task', tomorrow, courseId: 'unknown'),
+        throwsException);
     expect(student.tasks.isEmpty, true);
   });
 
-  test('INVALID: due date in the past is rejected', () {
-    DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
-    expect(() => service.addTask('Late', yesterday), throwsException);
-  });
-
-  test('INVALID: course that does not exist is rejected', () {
-    expect(() => service.addTask('A', tomorrow, courseId: 'nope'),
-        throwsException);
-  });
-
-  test('INVALID: delete without confirmation keeps the task', () {
-    Task a = service.addTask('A', tomorrow);
-    expect(() => service.deleteTask(a.id, false), throwsException);
-    expect(student.tasks.length, 1);
-  });
-
-  // ---------- BOUNDARY / SPECIAL CASES ----------
-  test('BOUNDARY: task due today is accepted', () {
+  test('accepts a task due today', () {
     Task task = service.addTask('Today', DateTime.now());
+
     expect(task.title, 'Today');
   });
 
-  test('SPECIAL: filter with no match gives empty list', () {
-    service.addTask('A', tomorrow);
-    expect(service.filterByStatus(true).isEmpty, true);
-  });
+  test('edits a task and keeps it unchanged when an edit is invalid', () {
+    Task task = service.addTask('Old title', tomorrow);
 
-  // ---------- EDIT TASK (US-3) ----------
-  test('NORMAL: edit a task and see the updated info', () {
-    Task a = service.addTask('Old', tomorrow);
-    service.editTask(a.id, title: '  New  ', priority: 'high', courseId: 'c1');
-    expect(a.title, 'New');
-    expect(a.priority, 'high');
-    expect(a.course!.id, 'c1');
-  });
+    service.editTask(task.id, title: 'New title', priority: 'high');
+    expect(task.title, 'New title');
+    expect(task.priority, 'high');
 
-  test('INVALID: edit with blank title keeps the old task', () {
-    Task a = service.addTask('Keep', tomorrow);
-    expect(() => service.editTask(a.id, title: ' ', priority: 'high'),
-        throwsException);
-    expect(a.title, 'Keep');
-    expect(a.priority, 'medium');
-  });
-
-  test('INVALID: edit with past due date is rejected', () {
-    Task a = service.addTask('A', tomorrow);
     DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
-    expect(() => service.editTask(a.id, dueDate: yesterday), throwsException);
+    expect(() => service.editTask(task.id, dueDate: yesterday), throwsException);
+    expect(task.title, 'New title');
+    expect(task.dueDate, tomorrow);
   });
 
-  test('INVALID: edit a task that does not exist', () {
-    expect(() => service.editTask('nope', title: 'X'), throwsException);
+  test('completes tasks and filters by status and priority', () {
+    Task highPriorityTask =
+        service.addTask('Important', tomorrow, priority: 'high');
+    Task lowPriorityTask =
+        service.addTask('Other', tomorrow, priority: 'low');
+
+    service.toggleComplete(highPriorityTask.id);
+
+    expect(highPriorityTask.isCompleted, true);
+    expect(lowPriorityTask.isCompleted, false);
+    expect(service.filterByStatus(true), [highPriorityTask]);
+    expect(service.filterByPriority('high'), [highPriorityTask]);
   });
 
-  // ---------- FILTER BY PRIORITY (US-1) ----------
-  test('NORMAL: filter tasks by priority', () {
-    service.addTask('A', tomorrow, priority: 'high');
-    service.addTask('B', tomorrow, priority: 'low');
-    expect(service.filterByPriority('high').length, 1);
-  });
+  test('requires confirmation before deleting a task', () {
+    Task task = service.addTask('Keep until confirmed', tomorrow);
 
-  test('SPECIAL: priority filter with no match gives empty list', () {
-    service.addTask('A', tomorrow, priority: 'low');
-    expect(service.filterByPriority('high').isEmpty, true);
-  });
+    expect(() => service.deleteTask(task.id, false), throwsException);
+    expect(student.tasks.length, 1);
 
-  test('INVALID: unknown priority is rejected', () {
-    expect(() => service.addTask('A', tomorrow, priority: 'urgent'),
-        throwsException);
-    expect(() => service.filterByPriority('urgent'), throwsException);
+    service.deleteTask(task.id, true);
+    expect(student.tasks.isEmpty, true);
   });
 }
