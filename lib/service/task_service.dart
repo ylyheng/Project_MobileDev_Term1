@@ -1,4 +1,5 @@
 import '../model/course.dart';
+import '../model/priority.dart';
 import '../model/student.dart';
 import '../model/task.dart';
 
@@ -9,16 +10,14 @@ class TaskService {
   TaskService(this.student);
 
   // Operation 1: add a task (business rules inside)
-  Task addTask(String title, {String priority = 'medium', String? courseId}) {
+  Task addTask(String title,
+      {Priority priority = Priority.medium, String? courseId}) {
     // Rule 1: title cannot be blank
     if (title.trim().isEmpty) {
       throw Exception('Title cannot be blank');
     }
 
-    // Rule 2: priority must be valid
-    _checkPriority(priority);
-
-    // Rule 3: if a course is given, it must exist
+    // Rule 2: if a course is given, it must exist
     Course? course;
     if (courseId != null) {
       course = _findCourse(courseId);
@@ -34,14 +33,12 @@ class TaskService {
   // Operation 1b: edit a task (only the fields you pass are changed)
   // Validation runs first, so a bad edit never changes the task.
   Task editTask(String taskId,
-      {String? title, String? priority, String? courseId}) {
+      {String? title, Priority? priority, String? courseId}) {
     Task task = _findTask(taskId);
 
     if (title != null && title.trim().isEmpty) {
       throw Exception('Title cannot be blank');
     }
-    if (priority != null) _checkPriority(priority);
-
     Course? course;
     if (courseId != null) {
       course = _findCourse(courseId);
@@ -94,9 +91,8 @@ class TaskService {
     return matchingTasks;
   }
 
-  // Operation 6: filter by priority ("low", "medium" or "high")
-  List<Task> filterByPriority(String priority) {
-    _checkPriority(priority);
+  // Operation 6: filter by priority
+  List<Task> filterByPriority(Priority priority) {
     List<Task> matchingTasks = [];
 
     for (Task task in student.tasks) {
@@ -106,12 +102,6 @@ class TaskService {
     }
 
     return matchingTasks;
-  }
-
-  void _checkPriority(String priority) {
-    if (priority != 'low' && priority != 'medium' && priority != 'high') {
-      throw Exception('Priority must be low, medium or high');
-    }
   }
 
   Course _findCourse(String courseId) {

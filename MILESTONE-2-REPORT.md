@@ -13,6 +13,7 @@ Velea - StudyPlanner/
 │   │   ├── assignment.dart
 │   │   ├── course.dart
 │   │   ├── exam.dart
+│   │   ├── priority.dart
 │   │   ├── student.dart
 │   │   └── task.dart
 │   └── service/
@@ -34,6 +35,7 @@ Velea - StudyPlanner/
 | `Student` | Represents a student | name, courses, tasks |
 | `Course` | Represents a subject and class time | id, name, day, start time, end time, optional room, exams |
 | `Exam` | Represents an exam | title, date |
+| `Priority` | Sets one of the allowed task priorities | low, medium, high |
 | `Task` | Represents a student's to-do task | id, title, priority, completion status, optional course |
 | `Assignment` | Represents an academic assignment | title, course name, due date |
 
@@ -42,6 +44,7 @@ Velea - StudyPlanner/
 - A `Student` has a list of tasks and a list of courses.
 - A `Course` has a list of exams.
 - A `Task` can be linked to a course, but the course is optional.
+- A task uses the `Priority` enum so only `low`, `medium`, or `high` can be selected.
 - An `Assignment` stores the name of its course.
 
 ## 3. Task Service
@@ -61,7 +64,7 @@ Velea - StudyPlanner/
 ### Task rules
 
 - A task title cannot be blank.
-- Priority must be `low`, `medium`, or `high`.
+- Priority is a `Priority` enum value: `low`, `medium`, or `high`.
 - A selected course must exist.
 - The same title and priority rules are checked when editing.
 - Deletion requires confirmation.
@@ -78,14 +81,16 @@ The service provides methods to get the timetable, exams, and assignments. The r
 
 ## 5. Tests
 
-The task service test file contains six tests:
+The task service test file contains seven tests:
 
 | Test | What it checks |
 |---|---|
 | Add task | Adds a task linked to an existing course and finds it by course. |
-| Invalid task details | Rejects a blank title, invalid priority, and unknown course. |
+| Invalid task details | Rejects a blank title and unknown course. |
 | Edit task | Updates task details and rejects a blank title. |
 | Complete and filter | Completes one task and filters tasks by status and priority. |
+| Reopen task | Reopens a completed task. |
+| No matching tasks | Returns empty lists when no task matches a filter. |
 | Confirm deletion | Keeps a task when deletion is not confirmed and deletes it when confirmed. |
 
 ## 6. Current App Screen
