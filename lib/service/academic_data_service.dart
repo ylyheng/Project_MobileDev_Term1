@@ -12,16 +12,15 @@ class AcademicDataService {
   ];
 
   final List<Exam> _exams = [
-    Exam('Mobile Development Exam',
-        DateTime.now().add(const Duration(days: 14))),
-    Exam('Database Systems Exam', DateTime.now().add(const Duration(days: 21))),
+    Exam('Mobile Development Exam', DateTime(2026, 12, 16)),
+    Exam('Database Systems Exam', DateTime(2026, 12, 23)),
   ];
 
   final List<Assignment> _assignments = [
     Assignment('Study planner project', 'Mobile Development',
-        DateTime.now().add(const Duration(days: 7))),
-    Assignment('Database design', 'Database Systems',
-        DateTime.now().add(const Duration(days: 10))),
+        DateTime(2026, 12, 9)),
+    Assignment(
+        'Database design', 'Database Systems', DateTime(2026, 12, 12)),
   ];
 
   List<Course> getTimetable() {
