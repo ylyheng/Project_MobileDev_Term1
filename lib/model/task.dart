@@ -4,11 +4,9 @@ import 'course.dart';
 class Task {
   String id;
   String title;
-  DateTime dueDate;
   String priority; // "low", "medium" or "high"
   bool isCompleted = false;
   Course? course;
 
-  Task(this.id, this.title, this.dueDate,
-      {this.priority = 'medium', this.course});
+  Task(this.id, this.title, {this.priority = 'medium', this.course});
 }

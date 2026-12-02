@@ -3,60 +3,91 @@
 Mobile Dev Term 1 - Gen 11  
 Student: Y lyheng
 
-## 1. Architecture
+## 1. Project Structure
 
-```
+```text
 Velea - StudyPlanner/
 ├── lib/
+│   ├── main.dart
 │   ├── model/
-│   │   ├── student.dart
+│   │   ├── assignment.dart
 │   │   ├── course.dart
 │   │   ├── exam.dart
+│   │   ├── student.dart
 │   │   └── task.dart
 │   └── service/
+│       ├── academic_data_service.dart
 │       └── task_service.dart
 └── test/
     └── task_service_test.dart
 ```
 
-- `model/`: stores the main data used by the app.
-- `service/`: contains the actions and rules for tasks.
-- `test/`: checks that the service works correctly.
+- `model/` contains the classes used to store project data.
+- `service/` contains sample academic data and task operations.
+- `test/` contains tests for task operations.
+- `main.dart` starts the Flutter app.
 
 ## 2. Model Layer
 
 | Class | Purpose | Main data |
 |---|---|---|
-| `Student` | Represents the student | name, courses, tasks |
-| `Course` | Represents a subject and its class time | id, name, day, start time, end time, room, exams |
+| `Student` | Represents a student | name, courses, tasks |
+| `Course` | Represents a subject and class time | id, name, day, start time, end time, optional room, exams |
 | `Exam` | Represents an exam | title, date |
-| `Task` | Represents an assignment or to-do item | id, title, due date, priority, completed status, course |
+| `Task` | Represents a student's to-do task | id, title, priority, completion status, optional course |
+| `Assignment` | Represents an academic assignment | title, course name, due date |
 
 ### Relationships
-- A `Student` owns their `Task` objects.
-- A `Course` owns its `Exam` objects.
-- A `Task` can be linked to a `Course`.
-- A `Student` can be enrolled in many `Course` objects.
 
-This connects the student's tasks with their courses, classes, and exams.
+- A `Student` has a list of tasks and a list of courses.
+- A `Course` has a list of exams.
+- A `Task` can be linked to a course, but the course is optional.
+- An `Assignment` stores the name of its course.
 
-## 3. Service Layer (`TaskService`)
+## 3. Task Service
 
-| Operation | Description | Rule |
-|---|---|---|
-| `addTask` | Creates a task and can connect it to a course | The title cannot be blank. The date cannot be in the past. The course must exist. |
-| `toggleComplete` | Completes or reopens a task | Changes only the selected task. |
-| `deleteTask` | Deletes a task | The delete action must be confirmed. |
-| `tasksForCourse` | Gets all tasks for one course | Uses the student, task, and course data. |
-| `filterByStatus` | Gets completed or incomplete tasks | Returns an empty list when there is no match. |
+`TaskService` receives a `Student` and manages that student's tasks.
 
-
-
-## 4. Test Layer (10 tests)
-
-| Type | Tests |
+| Operation | Description |
 |---|---|
-| Normal | Add a task with a course; complete one task; delete a task; get tasks for one course |
-| Invalid | Blank title; past due date; course not found; delete without confirmation |
-| Boundary / special | A task due today is accepted; no-match filtering returns an empty list |
+| `addTask` | Adds a task, optionally linked to a course. |
+| `editTask` | Updates the fields provided for an existing task. |
+| `toggleComplete` | Completes an incomplete task or reopens a completed task. |
+| `deleteTask` | Deletes a task only when deletion is confirmed. |
+| `tasksForCourse` | Returns tasks linked to a selected course. |
+| `filterByStatus` | Returns completed or incomplete tasks. |
+| `filterByPriority` | Returns tasks with the selected priority. |
 
+### Task rules
+
+- A task title cannot be blank.
+- Priority must be `low`, `medium`, or `high`.
+- A selected course must exist.
+- The same title and priority rules are checked when editing.
+- Deletion requires confirmation.
+
+## 4. Sample Academic Data
+
+`AcademicDataService` provides sample records for:
+
+- Three classes in the timetable, including a class with no room listed.
+- Two exams with upcoming dates.
+- Two assignments with upcoming due dates.
+
+The service provides methods to get the timetable, exams, and assignments. The returned lists cannot be changed through those methods.
+
+## 5. Tests
+
+The task service test file contains six tests:
+
+| Test | What it checks |
+|---|---|
+| Add task | Adds a task linked to an existing course and finds it by course. |
+| Invalid task details | Rejects a blank title, invalid priority, and unknown course. |
+| Edit task | Updates task details and rejects a blank title. |
+| Complete and filter | Completes one task and filters tasks by status and priority. |
+| Confirm deletion | Keeps a task when deletion is not confirmed and deletes it when confirmed. |
+
+## 6. Current App Screen
+
+`main.dart` currently displays the app title. The task and academic-data services are not connected to screens yet, so their data is not displayed in the running app.
