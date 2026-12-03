@@ -41,11 +41,13 @@ Velea - StudyPlanner/
 
 ### Relationships
 
-- A `Student` has a list of tasks and a list of courses.
-- A `Course` has a list of exams.
-- A `Task` can be linked to a course, but the course is optional.
+- **Composition — `Student` to `Task`:** A student has a list of tasks, and the model treats those tasks as belonging to that student.
+- **Aggregation — `Student` to `Course`:** A student has a list of courses, but courses can exist independently of a particular student.
+- **Composition — `Course` to `Exam`:** A course has a list of exams, and the model treats those exams as belonging to that course.
+- **Aggregation/optional association — `Task` to `Course`:** A task can refer to a course, but the course is optional and exists independently of the task.
 - A task uses the `Priority` enum so only `low`, `medium`, or `high` can be selected.
-- An `Assignment` stores the name of its course.
+- An `Assignment` stores its course name as text; it does not hold a reference to a `Course` object.
+
 
 ## 3. Task Service
 
@@ -78,6 +80,8 @@ Velea - StudyPlanner/
 - Two assignments with upcoming due dates.
 
 The service provides methods to get the timetable, exams, and assignments. The returned lists cannot be changed through those methods.
+
+The sample timetable, exams, and assignments are stored in separate lists. The sample exams are not linked to specific `Course` objects, and assignments refer to a course by name rather than by a `Course` object.
 
 ## 5. Tests
 
