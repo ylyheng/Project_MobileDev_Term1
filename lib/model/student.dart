@@ -1,11 +1,12 @@
+import 'calendar_event.dart';
 import 'course.dart';
-import 'task.dart';
 
-// A student HAS tasks (composition) and is enrolled in courses (aggregation).
+// A student owns one unified list of CalendarEvents (composition)
+// and is enrolled in Courses (aggregation).
 class Student {
   String name;
   List<Course> courses = [];
-  List<Task> tasks = [];
+  List<CalendarEvent> events = [];
 
   Student(this.name);
 }

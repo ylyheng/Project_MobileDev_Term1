@@ -1,13 +1,37 @@
-import 'course.dart';
+import 'calendar_event.dart';
 import 'priority.dart';
 
-// A task can be linked to a course (aggregation: the course lives on its own).
-class Task {
-  String id;
-  String title;
+class Task extends CalendarEvent {
   Priority priority;
-  bool isCompleted = false;
-  Course? course;
+  bool isCompleted;
 
-  Task(this.id, this.title, {this.priority = Priority.medium, this.course});
+  Task(
+    String id,
+    String title, {
+    DateTime? date,
+    this.priority = Priority.medium,
+    super.course,
+    this.isCompleted = false,
+  }) : super(
+          id: id,
+          title: title,
+          date: date ?? DateTime.now(),
+        );
+
+  @override
+  String get typeLabel => 'Task';
+
+  @override
+  bool get canComplete => true;
+
+  @override
+  bool get isDone => isCompleted;
+
+  @override
+  void toggleDone() {
+    isCompleted = !isCompleted;
+  }
+
+  @override
+  String get subtitle => '$timeText • ${priority.name} priority';
 }
