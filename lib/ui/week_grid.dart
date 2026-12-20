@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../model/calendar_event.dart';
 import '../service/calendar_service.dart';
 
-class WeekGrid extends StatelessWidget {
+class WeekGrid extends StatefulWidget {
   final List<DateTime> week;
   final CalendarService service;
   final String typeFilter;
@@ -16,21 +16,63 @@ class WeekGrid extends StatelessWidget {
     required this.onTapEvent,
   });
 
+  @override
+  State<WeekGrid> createState() => _WeekGridState();
+}
+
+class _WeekGridState extends State<WeekGrid> {
+  static const double _rowHeight = 56;
+  static const int _startHour = 1;
+  static const int _endHour = 23;
+
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController(initialScrollOffset: 6 * _rowHeight);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   Color _typeColor(String type) {
-    if (type == 'Class') return Colors.indigo;
-    if (type == 'Exam') return Colors.red;
-    if (type == 'Assignment') return Colors.teal;
-    return Colors.deepPurple;
+    switch (type) {
+      case 'Class':
+        return const Color(0xFF5B7C99);
+      case 'Exam':
+        return const Color(0xFFD96C6C);
+      case 'Assignment':
+        return const Color(0xFF4C9A8A);
+      default:
+        return const Color(0xFF7A7FC7);
+    }
+  }
+
+  Color _typeTint(String type) {
+    switch (type) {
+      case 'Class':
+        return const Color(0xFFEEF3F7);
+      case 'Exam':
+        return const Color(0xFFFBEAEA);
+      case 'Assignment':
+        return const Color(0xFFEAF6F3);
+      default:
+        return const Color(0xFFF0F1FA);
+    }
   }
 
   String _hourLabel(int hour) {
-    if (hour < 12) return '$hour\nam';
-    if (hour == 12) return '12\npm';
-    return '${hour - 12}\npm';
+    if (hour == 12) return '12 PM';
+    if (hour < 12) return '$hour AM';
+    return '${hour - 12} PM';
   }
 
   List<CalendarEvent> _eventsAtHour(DateTime day, int hour) {
-    final dayEvents = service.eventsForDay(day, typeFilter: typeFilter);
+    final dayEvents = widget.service.eventsForDay(day, typeFilter: widget.typeFilter);
     final List<CalendarEvent> matches = [];
     for (final event in dayEvents) {
       if (event.date.hour == hour) {
@@ -42,49 +84,86 @@ class WeekGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      children: [
-        for (int hour = 7; hour <= 22; hour++)
-          Row(
+    final hourCount = _endHour - _startHour + 1;
+    return ListView.builder(
+      controller: _scrollController,
+      padding: const EdgeInsets.only(bottom: 72, top: 2),
+      itemCount: hourCount,
+      itemBuilder: (context, index) {
+        final hour = _startHour + index;
+        return SizedBox(
+          height: _rowHeight,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                width: 44,
-                height: 60,
-                child: Text(
-                  _hourLabel(hour),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 10, color: Colors.white54),
+                width: 52,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6, right: 8),
+                  child: Text(
+                    _hourLabel(hour),
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF8A94A1),
+                    ),
+                  ),
                 ),
               ),
-              for (final day in week)
+              for (final day in widget.week)
                 Expanded(
                   child: Container(
-                    height: 60,
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.white12, width: 0.5),
+                    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: Color(0xFFEDF0F3)),
+                        left: BorderSide(color: Color(0xFFF1F3F5)),
+                      ),
                     ),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (final event in _eventsAtHour(day, hour))
                           Expanded(
-                            child: GestureDetector(
-                              onTap: () => onTapEvent(event),
-                              child: Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(2),
-                                margin: const EdgeInsets.only(bottom: 2),
-                                color: _typeColor(event.typeLabel),
-                                child: Text(
-                                  event.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    color: Colors.white,
-                                    decoration: event.isDone
-                                        ? TextDecoration.lineThrough
-                                        : null,
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 2),
+                              child: Material(
+                                color: _typeTint(event.typeLabel),
+                                borderRadius: BorderRadius.circular(6),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(6),
+                                  onTap: () => widget.onTapEvent(event),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border(
+                                        left: BorderSide(
+                                          color: _typeColor(event.typeLabel),
+                                          width: 3,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      event.title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        height: 1.2,
+                                        fontWeight: FontWeight.w600,
+                                        color: event.isDone
+                                            ? const Color(0xFF8A94A1)
+                                            : const Color(0xFF2E3A46),
+                                        decoration: event.isDone
+                                            ? TextDecoration.lineThrough
+                                            : null,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -96,7 +175,8 @@ class WeekGrid extends StatelessWidget {
                 ),
             ],
           ),
-      ],
+        );
+      },
     );
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../model/assignment.dart';
 import '../model/calendar_event.dart';
@@ -88,32 +88,43 @@ class _AddEventPageState extends State<AddEventPage> {
     context.pop(event);
   }
 
+  String _formatDate(DateTime d) {
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    return '${days[d.weekday % 7]}, ${months[d.month - 1]} ${d.day}';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
       appBar: AppBar(title: const Text('Add Event')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+      body: SafeArea(
         child: Form(
           key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ListView(
+            padding: const EdgeInsets.all(20),
             children: [
-              DropdownButton<String>(
-                value: _type,
-                isExpanded: true,
-                items: const [
-                  DropdownMenuItem(value: 'Task', child: Text('Task')),
-                  DropdownMenuItem(value: 'Assignment', child: Text('Assignment')),
-                  DropdownMenuItem(value: 'Exam', child: Text('Exam')),
-                ],
-                onChanged: (v) {
-                  if (v != null) setState(() => _type = v);
-                },
+              Text(
+                _formatDate(widget.selectedDay),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF6B7280),
+                  fontWeight: FontWeight.w500,
+                ),
               ),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _titleController,
-                decoration: const InputDecoration(labelText: 'Title'),
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Title',
+                  hintText: 'What do you need to do?',
+                ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return 'Please enter a title';
@@ -121,25 +132,40 @@ class _AddEventPageState extends State<AddEventPage> {
                   return null;
                 },
               ),
-              const SizedBox(height: 12),
-              DropdownButton<Course?>(
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                value: _type,
+                decoration: const InputDecoration(labelText: 'Type'),
+                items: const [
+                  DropdownMenuItem(value: 'Task', child: Text('Task')),
+                  DropdownMenuItem(value: 'Assignment', child: Text('Assignment')),
+                  DropdownMenuItem(value: 'Exam', child: Text('Exam')),
+                ],
+                onChanged: (value) {
+                  if (value != null) setState(() => _type = value);
+                },
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<Course?>(
                 value: _course,
                 isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Course'),
                 items: [
                   const DropdownMenuItem<Course?>(
                     value: null,
-                    child: Text('No Course'),
+                    child: Text('No course'),
                   ),
                   for (final c in widget.courses)
                     DropdownMenuItem<Course?>(value: c, child: Text(c.name)),
                 ],
                 onChanged: (c) => setState(() => _course = c),
               ),
-              DropdownButton<int>(
+              const SizedBox(height: 16),
+              DropdownButtonFormField<int>(
                 value: _hour,
-                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Time'),
                 items: [
-                  for (final h in [8, 10, 12, 14, 16, 18, 20])
+                  for (int h = 1; h <= 23; h++)
                     DropdownMenuItem(
                       value: h,
                       child: Text('${h.toString().padLeft(2, '0')}:00'),
@@ -149,22 +175,37 @@ class _AddEventPageState extends State<AddEventPage> {
                   if (h != null) setState(() => _hour = h);
                 },
               ),
-              if (_type != 'Exam')
-                DropdownButton<Priority>(
+              if (_type != 'Exam') ...[
+                const SizedBox(height: 16),
+                DropdownButtonFormField<Priority>(
                   value: _priority,
-                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Priority'),
                   items: [
                     for (final p in Priority.values)
-                      DropdownMenuItem(value: p, child: Text(p.name)),
+                      DropdownMenuItem(
+                        value: p,
+                        child: Text('${p.name[0].toUpperCase()}${p.name.substring(1)}'),
+                      ),
                   ],
                   onChanged: (p) {
                     if (p != null) setState(() => _priority = p);
                   },
                 ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: _save,
-                child: const Text('Save Event'),
+              ],
+              const SizedBox(height: 28),
+              SizedBox(
+                height: 48,
+                child: FilledButton(
+                  onPressed: _save,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary,
+                    foregroundColor: theme.colorScheme.onPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text('Save Event'),
+                ),
               ),
             ],
           ),
