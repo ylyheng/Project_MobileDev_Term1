@@ -1,26 +1,46 @@
-import 'course.dart';
+import 'package:flutter/material.dart';
+import 'assignment_event.dart';
+import 'class_event.dart';
+import 'exam_event.dart';
+import 'general_event.dart';
 
-// Abstract base class unifying every item on the student's calendar.
 abstract class CalendarEvent {
+  static const List<String> types = ['Event', 'Class', 'Exam', 'Assignment'];
+
   String id;
   String title;
   DateTime date;
-  Course? course;
+  bool isDone;
 
   CalendarEvent({
     required this.id,
     required this.title,
     required this.date,
-    this.course,
+    this.isDone = false,
   });
 
   String get typeLabel;
+  Color get color;
+  IconData get icon;
   String get subtitle;
 
-  bool get canComplete => false;
-  bool get isDone => false;
-
-  void toggleDone() {}
+  factory CalendarEvent.create({
+    required String id,
+    required String title,
+    required String type,
+    required DateTime date,
+  }) {
+    switch (type) {
+      case 'Class':
+        return ClassEvent(id: id, title: title, date: date);
+      case 'Exam':
+        return ExamEvent(id: id, title: title, date: date);
+      case 'Assignment':
+        return AssignmentEvent(id: id, title: title, date: date);
+      default:
+        return GeneralEvent(id: id, title: title, date: date);
+    }
+  }
 
   bool isSameDay(DateTime other) {
     return date.year == other.year &&
@@ -28,9 +48,7 @@ abstract class CalendarEvent {
         date.day == other.day;
   }
 
-  String get timeText {
-    final h = date.hour.toString().padLeft(2, '0');
-    final m = date.minute.toString().padLeft(2, '0');
-    return '$h:$m';
+  void toggleDone() {
+    isDone = !isDone;
   }
 }

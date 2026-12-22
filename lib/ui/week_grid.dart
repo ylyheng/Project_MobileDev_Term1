@@ -39,32 +39,6 @@ class _WeekGridState extends State<WeekGrid> {
     super.dispose();
   }
 
-  Color _typeColor(String type) {
-    switch (type) {
-      case 'Class':
-        return const Color(0xFF5B7C99);
-      case 'Exam':
-        return const Color(0xFFD96C6C);
-      case 'Assignment':
-        return const Color(0xFF4C9A8A);
-      default:
-        return const Color(0xFF7A7FC7);
-    }
-  }
-
-  Color _typeTint(String type) {
-    switch (type) {
-      case 'Class':
-        return const Color(0xFFEEF3F7);
-      case 'Exam':
-        return const Color(0xFFFBEAEA);
-      case 'Assignment':
-        return const Color(0xFFEAF6F3);
-      default:
-        return const Color(0xFFF0F1FA);
-    }
-  }
-
   String _hourLabel(int hour) {
     if (hour == 12) return '12 PM';
     if (hour < 12) return '$hour AM';
@@ -72,12 +46,11 @@ class _WeekGridState extends State<WeekGrid> {
   }
 
   List<CalendarEvent> _eventsAtHour(DateTime day, int hour) {
-    final dayEvents = widget.service.eventsForDay(day, typeFilter: widget.typeFilter);
+    final dayEvents =
+        widget.service.eventsForDay(day, typeFilter: widget.typeFilter);
     final List<CalendarEvent> matches = [];
     for (final event in dayEvents) {
-      if (event.date.hour == hour) {
-        matches.add(event);
-      }
+      if (event.date.hour == hour) matches.add(event);
     }
     return matches;
   }
@@ -128,40 +101,55 @@ class _WeekGridState extends State<WeekGrid> {
                           Expanded(
                             child: Padding(
                               padding: const EdgeInsets.only(bottom: 2),
-                              child: Material(
-                                color: _typeTint(event.typeLabel),
-                                borderRadius: BorderRadius.circular(6),
-                                child: InkWell(
+                              child: Tooltip(
+                                message: '${event.typeLabel} · ${event.subtitle}',
+                                child: Material(
+                                  color: event.color.withValues(alpha: 0.10),
                                   borderRadius: BorderRadius.circular(6),
-                                  onTap: () => widget.onTapEvent(event),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 3,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(6),
-                                      border: Border(
-                                        left: BorderSide(
-                                          color: _typeColor(event.typeLabel),
-                                          width: 3,
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(6),
+                                    onTap: () => widget.onTapEvent(event),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border(
+                                          left: BorderSide(
+                                            color: event.color,
+                                            width: 3,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    child: Text(
-                                      event.title,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        height: 1.2,
-                                        fontWeight: FontWeight.w600,
-                                        color: event.isDone
-                                            ? const Color(0xFF8A94A1)
-                                            : const Color(0xFF2E3A46),
-                                        decoration: event.isDone
-                                            ? TextDecoration.lineThrough
-                                            : null,
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            event.icon,
+                                            size: 11,
+                                            color: event.color,
+                                          ),
+                                          const SizedBox(width: 3),
+                                          Expanded(
+                                            child: Text(
+                                              event.title,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                height: 1.2,
+                                                fontWeight: FontWeight.w600,
+                                                color: event.isDone
+                                                    ? const Color(0xFF8A94A1)
+                                                    : const Color(0xFF2E3A46),
+                                                decoration: event.isDone
+                                                    ? TextDecoration.lineThrough
+                                                    : null,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),

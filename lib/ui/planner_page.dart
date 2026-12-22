@@ -1,22 +1,17 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import '../model/calendar_event.dart';
-import '../model/student.dart';
-import '../service/academic_data_service.dart';
 import '../service/calendar_service.dart';
-import 'event_detail_sheet.dart';
+import 'add_event_dialog.dart';
 import 'planner_drawer.dart';
 import 'week_grid.dart';
 import 'week_header.dart';
 
 class PlannerPage extends StatefulWidget {
-  final Student? student;
   final CalendarService? service;
   final DateTime? initialDate;
 
   const PlannerPage({
     super.key,
-    this.student,
     this.service,
     this.initialDate,
   });
@@ -26,7 +21,6 @@ class PlannerPage extends StatefulWidget {
 }
 
 class _PlannerPageState extends State<PlannerPage> {
-  late Student _student;
   late CalendarService _service;
   late DateTime _selectedDay;
   String _typeFilter = 'All';
@@ -51,90 +45,33 @@ class _PlannerPageState extends State<PlannerPage> {
     super.initState();
     final base = widget.initialDate ?? DateTime.now();
     _selectedDay = DateTime(base.year, base.month, base.day);
-    _student = widget.student ??
-        AcademicDataService().createSampleStudent(referenceDate: _selectedDay);
-    _service = widget.service ?? CalendarService(_student);
+    _service = widget.service ?? CalendarService();
   }
 
-  Future<void> _openAddPage() async {
-    final newEvent = await context.push<CalendarEvent>(
-      '/add',
-      extra: _selectedDay,
+  Future<void> _openAddDialog() async {
+    final saved = await showAddEventDialog(
+      context: context,
+      selectedDay: _selectedDay,
+      service: _service,
     );
-
-    if (newEvent != null) {
-      setState(() => _service.addEvent(newEvent));
-    }
-  }
-
-  String _formatDate(DateTime day) {
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${days[day.weekday % 7]}, ${months[day.month - 1]} ${day.day}';
+    if (saved) setState(() {});
   }
 
   void _selectDay(DateTime day) {
-    final selected = DateTime(day.year, day.month, day.day);
-    setState(() => _selectedDay = selected);
-
-    final events = _service.eventsForDay(selected, typeFilter: _typeFilter);
-    final pending = _service.pendingCountForDay(selected);
-    final String message;
-    if (events.isEmpty) {
-      message = '${_formatDate(selected)} · No events';
-    } else {
-      final countLabel = '${events.length} ${events.length == 1 ? 'event' : 'events'}';
-      final pendingLabel = pending > 0 ? ' · $pending pending' : '';
-      message = '${_formatDate(selected)} · $countLabel$pendingLabel';
-    }
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-      );
+    setState(() => _selectedDay = DateTime(day.year, day.month, day.day));
   }
 
-  void _openEventDetail(CalendarEvent event) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => EventDetailSheet(
-        event: event,
-        onToggleDone: () => setState(() => _service.toggleDone(event.id)),
-        onDelete: () => setState(() => _service.deleteEvent(event.id, true)),
-      ),
-    );
+  void _toggleEvent(CalendarEvent event) {
+    setState(() => _service.toggleDone(event.id));
   }
 
   @override
   Widget build(BuildContext context) {
     final week = _service.weekDays(_selectedDay);
     final monthName = _months[_selectedDay.month - 1];
-    final theme = Theme.of(context);
 
     return Scaffold(
       drawer: PlannerDrawer(
-        studentName: _student.name,
         selectedFilter: _typeFilter,
         onSelectFilter: (value) => setState(() => _typeFilter = value),
       ),
@@ -150,7 +87,7 @@ class _PlannerPageState extends State<PlannerPage> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: theme.colorScheme.primary,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
           ],
@@ -184,7 +121,7 @@ class _PlannerPageState extends State<PlannerPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _openAddPage,
+        onPressed: _openAddDialog,
         tooltip: 'Add event',
         child: const Icon(Icons.add),
       ),
@@ -202,7 +139,7 @@ class _PlannerPageState extends State<PlannerPage> {
                 week: week,
                 service: _service,
                 typeFilter: _typeFilter,
-                onTapEvent: _openEventDetail,
+                onTapEvent: _toggleEvent,
               ),
             ),
           ),

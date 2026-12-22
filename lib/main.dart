@@ -1,73 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'model/student.dart';
-import 'service/academic_data_service.dart';
 import 'service/calendar_service.dart';
-import 'ui/add_event_page.dart';
 import 'ui/planner_page.dart';
 
 void main() {
   runApp(const VeleaApp());
 }
 
-GoRouter createAppRouter({Student? initialStudent, DateTime? initialDate}) {
-  final base = initialDate ?? DateTime.now();
-  final startDay = DateTime(base.year, base.month, base.day);
-  final student = initialStudent ??
-      AcademicDataService().createSampleStudent(referenceDate: startDay);
-  final service = CalendarService(student);
-
-  return GoRouter(
-    initialLocation: '/',
-    routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => PlannerPage(
-          student: student,
-          service: service,
-          initialDate: startDay,
-        ),
-      ),
-      GoRoute(
-        path: '/add',
-        builder: (context, state) {
-          final selectedDay = (state.extra as DateTime?) ?? startDay;
-          return AddEventPage(
-            service: service,
-            selectedDay: selectedDay,
-            courses: student.courses,
-          );
-        },
-      ),
-    ],
-  );
-}
-
-class VeleaApp extends StatefulWidget {
-  final Student? initialStudent;
+class VeleaApp extends StatelessWidget {
+  final CalendarService? service;
   final DateTime? initialDate;
 
   const VeleaApp({
     super.key,
-    this.initialStudent,
+    this.service,
     this.initialDate,
   });
-
-  @override
-  State<VeleaApp> createState() => _VeleaAppState();
-}
-
-class _VeleaAppState extends State<VeleaApp> {
-  late final GoRouter _router = createAppRouter(
-    initialStudent: widget.initialStudent,
-    initialDate: widget.initialDate,
-  );
-
-  @override
-  void dispose() {
-    _router.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +31,7 @@ class _VeleaAppState extends State<VeleaApp> {
       canvasColor: const Color(0xFFF6F7F9),
     );
 
-    return MaterialApp.router(
+    return MaterialApp(
       title: 'Velea - Study Planner',
       debugShowCheckedModeBanner: false,
       theme: base.copyWith(
@@ -135,26 +82,11 @@ class _VeleaAppState extends State<VeleaApp> {
             borderSide: BorderSide(color: scheme.primary, width: 1.4),
           ),
         ),
-        bottomSheetTheme: const BottomSheetThemeData(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-        ),
-        drawerTheme: const DrawerThemeData(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.transparent,
-        ),
-        listTileTheme: const ListTileThemeData(
-          iconColor: Color(0xFF5B6672),
-          textColor: Color(0xFF1F2933),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(10)),
-          ),
-        ),
       ),
-      routerConfig: _router,
+      home: PlannerPage(
+        service: service,
+        initialDate: initialDate,
+      ),
     );
   }
 }
