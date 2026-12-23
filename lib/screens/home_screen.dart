@@ -6,21 +6,21 @@ import '../ui/drawer/planner_drawer.dart';
 import '../ui/month_grid.dart';
 import 'add_event_screen.dart';
 
-class PlannerPage extends StatefulWidget {
+class HomeScreen extends StatefulWidget {
   final CalendarService? service;
   final DateTime? initialDate;
 
-  const PlannerPage({
+  const HomeScreen({
     super.key,
     this.service,
     this.initialDate,
   });
 
   @override
-  State<PlannerPage> createState() => _PlannerPageState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _PlannerPageState extends State<PlannerPage> {
+class _HomeScreenState extends State<HomeScreen> {
   late CalendarService _service;
   late DateTime _selectedDay;
   String _typeFilter = 'All';

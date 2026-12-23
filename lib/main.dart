@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'service/calendar_service.dart';
-import 'screens/planner_page.dart';
+import 'screens/home_screen.dart';
 
 void main() {
   runApp(const VeleaApp());
@@ -84,7 +84,7 @@ class VeleaApp extends StatelessWidget {
       title: 'Velea - Study Planner',
       debugShowCheckedModeBanner: false,
       theme: theme,
-      home: PlannerPage(
+      home: HomeScreen(
         service: service,
         initialDate: initialDate,
       ),
