@@ -1,10 +1,10 @@
 ﻿import 'package:flutter/material.dart';
 import '../model/calendar_event.dart';
 import '../service/calendar_service.dart';
-import 'add_event_dialog.dart';
-import 'planner_drawer.dart';
-import 'week_grid.dart';
-import 'week_header.dart';
+import '../ui/day_events_sheet.dart';
+import '../ui/drawer/planner_drawer.dart';
+import '../ui/month_grid.dart';
+import 'add_event_screen.dart';
 
 class PlannerPage extends StatefulWidget {
   final CalendarService? service;
@@ -48,13 +48,31 @@ class _PlannerPageState extends State<PlannerPage> {
     _service = widget.service ?? CalendarService();
   }
 
-  Future<void> _openAddDialog() async {
-    final saved = await showAddEventDialog(
-      context: context,
-      selectedDay: _selectedDay,
-      service: _service,
+  Future<void> _openAddScreen([DateTime? day]) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => AddEventScreen(
+          selectedDay: day ?? _selectedDay,
+          service: _service,
+        ),
+      ),
     );
-    if (saved) setState(() {});
+    if (saved == true) setState(() {});
+  }
+
+  Future<void> _openDayEvents(CalendarEvent event) async {
+    final addEvent = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => DayEventsSheet(
+        day: event.date,
+        events: _service.eventsForDay(event.date),
+        onToggleEvent: _toggleEvent,
+      ),
+    );
+
+    if (addEvent == true && mounted) await _openAddScreen(event.date);
   }
 
   void _selectDay(DateTime day) {
@@ -67,7 +85,6 @@ class _PlannerPageState extends State<PlannerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final week = _service.weekDays(_selectedDay);
     final monthName = _months[_selectedDay.month - 1];
 
     return Scaffold(
@@ -104,46 +121,41 @@ class _PlannerPageState extends State<PlannerPage> {
             },
           ),
           IconButton(
-            tooltip: 'Previous week',
+            tooltip: 'Previous month',
             icon: const Icon(Icons.chevron_left),
             onPressed: () => setState(() {
-              _selectedDay = _selectedDay.subtract(const Duration(days: 7));
+              _selectedDay = DateTime(
+                _selectedDay.year,
+                _selectedDay.month - 1,
+                1,
+              );
             }),
           ),
           IconButton(
-            tooltip: 'Next week',
+            tooltip: 'Next month',
             icon: const Icon(Icons.chevron_right),
             onPressed: () => setState(() {
-              _selectedDay = _selectedDay.add(const Duration(days: 7));
+              _selectedDay = DateTime(
+                _selectedDay.year,
+                _selectedDay.month + 1,
+                1,
+              );
             }),
           ),
           const SizedBox(width: 4),
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _openAddDialog,
-        tooltip: 'Add event',
+        onPressed: _openAddScreen,
+        tooltip: 'Add task or exam',
         child: const Icon(Icons.add),
       ),
-      body: Column(
-        children: [
-          WeekHeader(
-            week: week,
-            selectedDay: _selectedDay,
-            onSelectDay: _selectDay,
-          ),
-          Expanded(
-            child: Container(
-              color: Colors.white,
-              child: WeekGrid(
-                week: week,
-                service: _service,
-                typeFilter: _typeFilter,
-                onTapEvent: _toggleEvent,
-              ),
-            ),
-          ),
-        ],
+      body: MonthGrid(
+        selectedDay: _selectedDay,
+        typeFilter: _typeFilter,
+        service: _service,
+        onSelectDay: _selectDay,
+        onTapEvent: _openDayEvents,
       ),
     );
   }

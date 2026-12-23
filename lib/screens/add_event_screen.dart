@@ -2,39 +2,24 @@ import 'package:flutter/material.dart';
 import '../model/calendar_event.dart';
 import '../service/calendar_service.dart';
 
-Future<bool> showAddEventDialog({
-  required BuildContext context,
-  required DateTime selectedDay,
-  required CalendarService service,
-}) async {
-  final saved = await showDialog<bool>(
-    context: context,
-    builder: (_) => AddEventDialog(
-      selectedDay: selectedDay,
-      service: service,
-    ),
-  );
-  return saved ?? false;
-}
-
-class AddEventDialog extends StatefulWidget {
+class AddEventScreen extends StatefulWidget {
   final DateTime selectedDay;
   final CalendarService service;
 
-  const AddEventDialog({
+  const AddEventScreen({
     super.key,
     required this.selectedDay,
     required this.service,
   });
 
   @override
-  State<AddEventDialog> createState() => _AddEventDialogState();
+  State<AddEventScreen> createState() => _AddEventScreenState();
 }
 
-class _AddEventDialogState extends State<AddEventDialog> {
+class _AddEventScreenState extends State<AddEventScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
-  String _type = 'Event';
+  String _type = 'Task';
   int _hour = 14;
 
   @override
@@ -55,53 +40,44 @@ class _AddEventDialogState extends State<AddEventDialog> {
     Navigator.of(context).pop(true);
   }
 
-  DropdownMenuItem<String> _typeItem(String type) {
-    final sample = CalendarEvent.create(
-      id: '',
-      title: '',
-      type: type,
-      date: widget.selectedDay,
-    );
-    return DropdownMenuItem(
-      value: type,
-      child: Row(
-        children: [
-          Icon(sample.icon, size: 18, color: sample.color),
-          const SizedBox(width: 8),
-          Text(type),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     final d = widget.selectedDay;
     final dateLabel = '${days[d.weekday % 7]}, ${months[d.month - 1]} ${d.day}';
 
-    return AlertDialog(
-      title: const Text('Add Event'),
-      content: Form(
+    return Scaffold(
+      appBar: AppBar(title: const Text('Add Task or Exam')),
+      body: Form(
         key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: ListView(
+          padding: const EdgeInsets.all(20),
           children: [
             Text(
               dateLabel,
               style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             TextFormField(
               controller: _titleController,
               textCapitalization: TextCapitalization.sentences,
-              autofocus: true,
-              decoration: const InputDecoration(labelText: 'Title'),
+              decoration: const InputDecoration(
+                labelText: 'Title',
+              ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'Please enter a title';
@@ -109,18 +85,19 @@ class _AddEventDialogState extends State<AddEventDialog> {
                 return null;
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             DropdownButtonFormField<String>(
               initialValue: _type,
               decoration: const InputDecoration(labelText: 'Type'),
               items: [
-                for (final type in CalendarEvent.types) _typeItem(type),
+                for (final type in CalendarEvent.types)
+                  DropdownMenuItem(value: type, child: Text(type)),
               ],
               onChanged: (value) {
                 if (value != null) setState(() => _type = value);
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             DropdownButtonFormField<int>(
               initialValue: _hour,
               decoration: const InputDecoration(labelText: 'Time'),
@@ -138,16 +115,28 @@ class _AddEventDialogState extends State<AddEventDialog> {
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('Cancel'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: _save,
+                  child: const Text('Save'),
+                ),
+              ),
+            ],
+          ),
         ),
-        FilledButton(
-          onPressed: _save,
-          child: const Text('Save'),
-        ),
-      ],
+      ),
     );
   }
 }

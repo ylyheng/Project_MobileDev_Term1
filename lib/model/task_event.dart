@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../ui/event_style.dart';
 import 'calendar_event.dart';
 
-class GeneralEvent extends CalendarEvent {
-  GeneralEvent({
+class TaskEvent extends CalendarEvent {
+  TaskEvent({
     required super.id,
     required super.title,
     required super.date,
@@ -11,7 +11,7 @@ class GeneralEvent extends CalendarEvent {
   });
 
   @override
-  String get typeLabel => 'Event';
+  String get typeLabel => 'Task';
 
   @override
   Color get color => eventColor(typeLabel);
@@ -20,5 +20,5 @@ class GeneralEvent extends CalendarEvent {
   IconData get icon => eventIcon(typeLabel);
 
   @override
-  String get subtitle => 'Personal event';
+  String get subtitle => 'Personal task';
 }

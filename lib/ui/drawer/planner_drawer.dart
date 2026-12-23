@@ -1,5 +1,4 @@
-﻿import 'package:flutter/material.dart';
-import '../model/calendar_event.dart';
+import 'package:flutter/material.dart';
 
 class PlannerDrawer extends StatelessWidget {
   final String selectedFilter;
@@ -11,24 +10,19 @@ class PlannerDrawer extends StatelessWidget {
     required this.onSelectFilter,
   });
 
-  Widget _buildItem(BuildContext context, String value, String label) {
+  Widget _buildItem(
+    BuildContext context,
+    String value,
+    String label,
+    IconData icon,
+    Color color,
+  ) {
     final isSelected = selectedFilter == value;
     final theme = Theme.of(context);
-    final prototype = value == 'All'
-        ? null
-        : CalendarEvent.create(
-            id: '',
-            title: '',
-            type: value,
-            date: DateTime.now(),
-          );
-    final icon = prototype?.icon ?? Icons.calendar_view_week_outlined;
-    final color = isSelected
-        ? theme.colorScheme.primary
-        : (prototype?.color ?? theme.colorScheme.primary);
 
     return ListTile(
-      leading: Icon(icon, color: color),
+      leading:
+          Icon(icon, color: isSelected ? theme.colorScheme.primary : color),
       title: Text(label),
       selected: isSelected,
       selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.08),
@@ -59,11 +53,27 @@ class PlannerDrawer extends StatelessWidget {
             ),
             const Divider(height: 1),
             const SizedBox(height: 8),
-            _buildItem(context, 'All', 'All Events'),
-            _buildItem(context, 'Class', 'Classes'),
-            _buildItem(context, 'Exam', 'Exams'),
-            _buildItem(context, 'Assignment', 'Assignments'),
-            _buildItem(context, 'Event', 'Events'),
+            _buildItem(
+              context,
+              'All',
+              'All',
+              Icons.calendar_view_week_outlined,
+              Theme.of(context).colorScheme.primary,
+            ),
+            _buildItem(
+              context,
+              'Exam',
+              'Exams',
+              Icons.quiz_outlined,
+              const Color(0xFFD96C6C),
+            ),
+            _buildItem(
+              context,
+              'Task',
+              'Tasks',
+              Icons.check_circle_outline,
+              const Color(0xFF7A7FC7),
+            ),
           ],
         ),
       ),

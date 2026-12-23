@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'assignment_event.dart';
-import 'class_event.dart';
 import 'exam_event.dart';
-import 'general_event.dart';
+import 'task_event.dart';
 
 abstract class CalendarEvent {
-  static const List<String> types = ['Event', 'Class', 'Exam', 'Assignment'];
+  static const List<String> types = ['Task', 'Exam'];
 
   String id;
   String title;
@@ -31,14 +29,10 @@ abstract class CalendarEvent {
     required DateTime date,
   }) {
     switch (type) {
-      case 'Class':
-        return ClassEvent(id: id, title: title, date: date);
       case 'Exam':
         return ExamEvent(id: id, title: title, date: date);
-      case 'Assignment':
-        return AssignmentEvent(id: id, title: title, date: date);
       default:
-        return GeneralEvent(id: id, title: title, date: date);
+        return TaskEvent(id: id, title: title, date: date);
     }
   }
 

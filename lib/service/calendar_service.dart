@@ -8,8 +8,7 @@ class CalendarService {
       : events = events ?? <CalendarEvent>[],
         _counter = events?.length ?? 0;
 
-  List<CalendarEvent> eventsForDay(DateTime day,
-      {String typeFilter = 'All'}) {
+  List<CalendarEvent> eventsForDay(DateTime day, {String typeFilter = 'All'}) {
     final List<CalendarEvent> result = [];
     for (final event in events) {
       if (!event.isSameDay(day)) continue;
@@ -20,14 +19,17 @@ class CalendarService {
     return result;
   }
 
-  List<DateTime> weekDays(DateTime anchor) {
-    final normalized = DateTime(anchor.year, anchor.month, anchor.day);
-    final sunday = normalized.subtract(Duration(days: normalized.weekday % 7));
-    final List<DateTime> days = [];
-    for (int i = 0; i < 7; i++) {
-      days.add(DateTime(sunday.year, sunday.month, sunday.day + i));
-    }
-    return days;
+  List<DateTime> monthDays(DateTime month) {
+    final firstDay = DateTime(month.year, month.month);
+    final firstSunday = firstDay.subtract(Duration(days: firstDay.weekday % 7));
+    final lastDay = DateTime(month.year, month.month + 1, 0);
+    final lastSaturday = lastDay.add(Duration(days: 6 - lastDay.weekday % 7));
+    final dayCount = lastSaturday.difference(firstSunday).inDays + 1;
+
+    return List.generate(
+      dayCount,
+      (index) => firstSunday.add(Duration(days: index)),
+    );
   }
 
   CalendarEvent addEvent({
@@ -37,7 +39,8 @@ class CalendarService {
   }) {
     final trimmed = title.trim();
     if (trimmed.isEmpty) throw Exception('Title cannot be blank');
-    if (!CalendarEvent.types.contains(type)) throw Exception('Unknown event type');
+    if (!CalendarEvent.types.contains(type))
+      throw Exception('Unknown event type');
 
     _counter++;
     final event = CalendarEvent.create(
